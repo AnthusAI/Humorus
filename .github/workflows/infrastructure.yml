@@ -1,17 +1,22 @@
-# Humorus's AWS account is defined in Git and changed only from here. The mechanism is Papyrus's reusable workflow
-# (epic PPY-9bd776); this repository holds only its settings: infra/stacks.json.
+# Humorus's AWS account and its newsroom app are deployed from Git, from here only. The mechanism is Papyrus's reusable workflows
+# (epic PPY-9bd776); this repository holds only its settings: infra/stacks.json and infra/site.json.
 #
-#   pull request   cfn-lint (no AWS), then a read-only plan
-#   push to main   deploys the stacks; changes to the pipeline roles wait for a person to approve the GitHub environment pipeline-roles
+#   pull request   cfn-lint (no AWS) and a read-only plan of the account stacks; the app shell is synthesized with no AWS access
+#   push to main   the account stacks deploy (a change to the pipeline roles first, by the roles job, with no approval), THEN the app shell
+#                  deploys and starts the Amplify build. The order matters: the account stacks include the shared procedure runner, which the
+#                  backend's wake queue maps to, so it must exist before the build (Papyrus PPY-31e4dd, docs/account-pipeline.md in Papyrus,
+#                  "Shared services in a deployment account").
 #
-# No stored keys (GitHub OIDC only) and no AWS identifiers in Git: the account id is the AWS_ACCOUNT_ID repository variable and the budget
-# alert address is an SSM parameter in the account. See infra/README.md.
+# No stored keys (GitHub OIDC only) and no AWS identifiers in Git: the account id is the AWS_ACCOUNT_ID repository variable. The budget
+# alert address was typed once and the stack keeps it. See infra/README.md.
+# The Amplify app is connected to this repository (a one-time authorization, done once by Ryan in the console); auto-build is off, so the
+# app-shell job starts each build.
 name: Infrastructure
 
 on:
   pull_request:
     branches: [develop, main]
-    paths: ["infra/**", ".github/workflows/infrastructure.yml"]
+    paths: ["infra/**", "package.json", "package-lock.json", "papyrus.config.ts", "publication/**", "amplify/**", ".github/workflows/infrastructure.yml"]
   push:
     branches: [main]
     paths-ignore: ["project/**"]
@@ -25,9 +30,24 @@ jobs:
     permissions:
       contents: read
       id-token: write
-    # Pinned to a Papyrus develop commit that contains the account pipeline (PRs 1404, 1405, 1407, 1408, 1409, 1412 and 1414). Move both refs to a Papyrus release tag once one carries account-stacks.yml.
-    uses: AnthusAI/Papyrus/.github/workflows/account-stacks.yml@47397c11d6c3c3a142654b4d94331f93f99f351d
+    # The Papyrus release that carries PPY-31e4dd (the shared services). Both refs move together.
+    uses: AnthusAI/Papyrus/.github/workflows/account-stacks.yml@cb8fdb34db2d19169f24cbdde4a05942e9ad8226
+    with:
+      prefix: humorus
+      papyrus-ref: cb8fdb34db2d19169f24cbdde4a05942e9ad8226
+      aws-account-id: ${{ vars.AWS_ACCOUNT_ID }}
+
+  app-shell:
+    needs: account
+    permissions:
+      contents: read
+      id-token: write
+    # Pinned to a Papyrus develop commit. Move both refs to a Papyrus release tag once one carries app-shell-deploy.yml.
+    uses: AnthusAI/Papyrus/.github/workflows/app-shell-deploy.yml@47397c11d6c3c3a142654b4d94331f93f99f351d
     with:
       prefix: humorus
       papyrus-ref: 47397c11d6c3c3a142654b4d94331f93f99f351d
       aws-account-id: ${{ vars.AWS_ACCOUNT_ID }}
+      stack-name: humorus-app-shell
+      site-id: the-hallucinator
+      start-amplify-build: true

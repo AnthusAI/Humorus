@@ -27,7 +27,8 @@
         },
         "CreateOidcProvider": "true",
         "ApprovalEnvironment": "pipeline-roles",
-        "BudgetName": "papyrus-production-monthly"
+        "BudgetName": "papyrus-production-monthly",
+        "AllowSharedServices": "true"
       }
     },
     {
@@ -62,7 +63,10 @@
       "parameters": {
         "BudgetName": "papyrus-production-monthly",
         "MonthlyLimitUsd": "200",
-        "AlertEmail": "/humorus/budget-alert-email"
+        "AlertEmail": {
+          "fromEnv": "BUDGET_ALERT_EMAIL",
+          "keepPrevious": true
+        }
       },
       "import": {
         "logicalId": "MonthlyBudget",
@@ -125,6 +129,52 @@
         "TrailName": "humorus-trail",
         "RetentionDays": "400"
       }
+    },
+    {
+      "name": "humorus-monitoring-table",
+      "template": "papyrus:infra/account/stacks/monitoring-table.yaml",
+      "enabled": true,
+      "parameters": {
+        "Prefix": "humorus"
+      }
+    },
+    {
+      "name": "humorus-procedure-runner-repository",
+      "template": "papyrus:infra/procedures/papyrus-procedure-runner-repository.yaml",
+      "enabled": true
+    },
+    {
+      "name": "humorus-procedure-runner",
+      "template": "papyrus:infra/procedures/papyrus-procedure-runner.yaml",
+      "enabled": true,
+      "capabilities": [
+        "CAPABILITY_IAM"
+      ],
+      "parameters": {
+        "MonitoringTableName": {
+          "fromStackOutput": {
+            "stack": "humorus-monitoring-table",
+            "output": "TableName"
+          }
+        },
+        "NewsroomApiIds": {
+          "fromDiscovery": {
+            "discover": "appsync.amplifyBranchApis",
+            "appShellStacks": [
+              "humorus-app-shell"
+            ],
+            "branch": "main"
+          }
+        }
+      },
+      "builds": [
+        {
+          "parameter": "ImageUri",
+          "script": "papyrus:infra/procedures/build_image.py",
+          "kind": "image",
+          "args": []
+        }
+      ]
     }
   ]
 }

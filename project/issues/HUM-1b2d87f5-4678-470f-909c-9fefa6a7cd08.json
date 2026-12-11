@@ -33,10 +33,17 @@
         "model": "claude-sonnet",
         "name": "Claude Code"
       }
+    },
+    {
+      "id": "8f6e625d-765a-4875-95f2-5372228bc835",
+      "author": "home",
+      "text": "Shared-services route (PPY-31e4dd, Papyrus v6.12.0): PR 69 merged to develop (4e34fdc). PR plan job failed only on appsync:ListGraphqlApis for humorus-github-plan, which the new baseline grants once the roles job applies AllowSharedServices on main. Release PR 70 open.",
+      "created_at": "2026-12-11T20:02:10.304443Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-12-11T11:31:50.611845Z",
-  "updated_at": "2026-12-11T12:40:36.714227Z",
+  "updated_at": "2026-12-11T20:02:10.304704Z",
   "closed_at": null,
   "agent": {
     "platform": "claude-code",

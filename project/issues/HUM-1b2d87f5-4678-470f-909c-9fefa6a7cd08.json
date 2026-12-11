@@ -1,0 +1,24 @@
+{
+  "id": "HUM-1b2d87f5-4678-470f-909c-9fefa6a7cd08",
+  "title": "Upgrade the newsroom from Papyrus 5.129.0 to 6.9.0 so its MCP server works with any standard client",
+  "description": "Ryan 2026-12-11. Two releases (ProcedureRun gains two indexes between 5.129.0 and 6.9.0): stage 1 5.144.0 (PR 66), stage 2 6.9.0 plus PAPYRUS_SITE_ID, PAPYRUS_SINGLE_PUBLICATION_BACKEND and cms.mcp. Then tenant stamping and the public-id claims backfill (dry run first), then the MCP check. Prepared offline because the SSO session had expired.",
+  "type": "task",
+  "status": "in_progress",
+  "priority": 2,
+  "assignee": null,
+  "creator": null,
+  "parent": null,
+  "labels": [],
+  "dependencies": [],
+  "comments": [],
+  "created_at": "2026-12-11T11:31:50.611845Z",
+  "updated_at": "2026-12-11T11:31:52.733318Z",
+  "closed_at": null,
+  "agent": {
+    "platform": "claude-code",
+    "model": "claude-sonnet-5-5"
+  },
+  "right_now_summary": null,
+  "right_now_updated_at": null,
+  "custom": {}
+}

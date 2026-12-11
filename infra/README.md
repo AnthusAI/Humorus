@@ -9,7 +9,7 @@ The mechanism lives in Papyrus (epic PPY-9bd776; see `docs/account-pipeline.md` 
 | `stacks.json` | The stacks, their parameters, what to import, and which are waiting (certificate and SES wait for DNS delegation) |
 | `expected-nameservers.json` | The four name servers the registrar holds for thehallucinator.ai; a deploy fails if the zone ever differs |
 | `allowed-changes.json` | Removes and Replaces a deploy may make on purpose (empty) |
-| `../.github/workflows/infrastructure.yml` | Calls Papyrus's reusable workflow |
+| `../.github/workflows/infrastructure.yml` | Calls Papyrus's reusable workflows: the account stacks, then the app shell and the Amplify build |
 
 ## What exists today and how it is adopted
 
@@ -17,7 +17,7 @@ The mechanism lives in Papyrus (epic PPY-9bd776; see `docs/account-pipeline.md` 
 | --- | --- | --- |
 | Stack `humorus-github-deploy` (GitHub provider, `humorus-github-deploy` role) | by hand, stack | Updated in place from Papyrus's account baseline template; logical ids and role name are unchanged, so nothing is replaced. Adds the plan, roles-apply and two service roles |
 | Route 53 zone for thehallucinator.ai | by hand | Imported into `humorus-dns` (Retain), name servers verified unchanged |
-| Monthly budget `papyrus-production-monthly` | by hand | Imported into `humorus-budget` (Retain). The alert address is read at deploy time from the SSM String parameter `/humorus/budget-alert-email` (never a GitHub variable: workflow logs on a public repo are public). The budget's `BudgetName` and `NotificationsWithSubscribers` are create-only in CloudFormation, so the template must declare the live subscriber exactly, or the update would replace the budget; the deployer refuses any Replace. Whether CloudFormation can import a budget by name is unverified; the change set will say. Fallback, only with Ryan's approval: recreate it |
+| Monthly budget `papyrus-production-monthly` | by hand | Imported into `humorus-budget` (Retain). The alert address was typed once (Papyrus PPY-f412bb: `AlertEmail` is `fromEnv` with `keepPrevious`, read once from the SSM String parameter `/humorus/budget-alert-email` by Ryan's local apply) and the stack keeps it; the workflow never sees it. `BudgetName` and `NotificationsWithSubscribers` are create-only, so the address must equal the live subscriber, or the update would replace the budget; the deployer refuses any Replace |
 | `CDKToolkit` (CDK bootstrap) | by hand (`cdk bootstrap`) | Left alone: it is CDK's own template. Nothing here uses it yet |
 | SSM SecureStrings `/papyrus/the-hallucinator/openai-api-key`, `/papyrus/shared/typesafe-api-key` | by a person | The person-only exception: CloudFormation cannot create a SecureString and values never go in Git |
 
@@ -51,6 +51,10 @@ One-time GitHub and account setup, each waiting for Ryan's go-ahead (before the 
 Humorus's repository uses GitHub's immutable OIDC subject claims (`gh api repos/AnthusAI/Humorus/actions/oidc/customization/sub` reports the prefix above; the numbers are public GitHub ids, not AWS identifiers). Roles that trust the classic `repo:AnthusAI/Humorus` subject refuse every run, which is why `GithubSubjectPrefix` is set.
 
 The deploy role's Amplify rights cover only the app `the-hallucinator-cms`: `AmplifyAppId` in `infra/stacks.json` is read from the `CmsAppId` output of the `humorus-app-shell` stack (so the id is never in Git), with `*` as the fallback until that stack exists.
+
+## Shared services (Papyrus PPY-31e4dd)
+
+From Papyrus 5.144 the newsroom backend's wake queue maps to the Lambda `papyrus-procedure-runner`, and the runner and the site's functions use the account's monitoring table. Papyrus's own release deploys those only in its own account; here this repository's pipeline deploys them, from the `papyrus:` templates of the pinned Papyrus, in three stacks: `humorus-monitoring-table`, `humorus-procedure-runner-repository` and `humorus-procedure-runner` (the image is built from the pinned Papyrus; the site's AppSync API id is found at deploy time from `humorus-app-shell`, never written here). `AllowSharedServices` on `humorus-github-deploy` gives the pipeline roles exactly those rights; the roles job applies it from Git. The account stacks deploy before the app shell and the Amplify build (one workflow, `needs`), because the backend cannot deploy before the runner exists. The runner moves with the Papyrus pin of the `account` job.
 
 ## What each role can do, in plain English
 

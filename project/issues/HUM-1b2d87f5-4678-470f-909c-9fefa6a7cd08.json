@@ -33,10 +33,24 @@
         "model": "claude-sonnet",
         "name": "Claude Code"
       }
+    },
+    {
+      "id": "8f6e625d-765a-4875-95f2-5372228bc835",
+      "author": "home",
+      "text": "Shared-services route (PPY-31e4dd, Papyrus v6.12.0): PR 69 merged to develop (4e34fdc). PR plan job failed only on appsync:ListGraphqlApis for humorus-github-plan, which the new baseline grants once the roles job applies AllowSharedServices on main. Release PR 70 open.",
+      "created_at": "2026-12-11T20:02:10.304443Z",
+      "comment_type": "default"
+    },
+    {
+      "id": "6e0b5bbd-1fed-4cbf-a169-7b45232b79f3",
+      "author": "home",
+      "text": "STOPPED at Infrastructure run 48864612681 on main (release PR 70, 9e017b7). Roles job 150265021267 succeeded: humorus-github-deploy UPDATE_COMPLETE with AllowSharedServices=true. Deploy job attempt 1 (150265748091) failed on a Docker Hub timeout pulling tonistiigi/binfmt; attempt 2 (150266729156) failed at humorus-budget before the runner stacks: 'CreateChangeSet: Parameter AlertEmail failed to satisfy constraint: must be an email address'. Cause: the live humorus-budget stack was never updated (last update 2026-11-11 import); it still has the old template (AlertEmail type AWS::SSM::Parameter::Value<String>, value /humorus/budget-alert-email), so keepPrevious/UsePreviousValue hands that SSM name to the new String+email-pattern parameter. Ryan's setup script's local-apply reported 'Nothing to deploy' because the address equals the live subscriber: CloudFormation sees no resource change, the change set fails with no changes, and the deployer deletes it, so the new template and the typed address were never stored. Papyrus deployer/template defect (PPY-f412bb conversion path). papyrus-procedure-runner still does not exist; app-shell job skipped; no Amplify build. PR 67 rebased onto develop (4c8ea94, app-shell ref moved into infrastructure.yml), not merged.",
+      "created_at": "2026-12-11T20:09:01.685926Z",
+      "comment_type": "default"
     }
   ],
   "created_at": "2026-12-11T11:31:50.611845Z",
-  "updated_at": "2026-12-11T12:40:36.714227Z",
+  "updated_at": "2026-12-11T20:09:01.686275Z",
   "closed_at": null,
   "agent": {
     "platform": "claude-code",
